@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="tr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yönetici</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #fff; --text: #1d2330; --muted: #5d6677;
+    --green: #1f9d55; --green-d: #17803f; --line: #dfe3ea; --red: #c0392b;
+    --amber: #b7791f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 17px; line-height: 1.4; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 14px 60px; }
+  .top { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); z-index: 5; }
+  .bar { max-width: 640px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 0; }
+  .title { font-size: 20px; font-weight: 800; }
+  .tabs { max-width: 640px; margin: 0 auto; display: flex; }
+  .tab { flex: 1; padding: 12px 4px; border: 0; background: none; font-size: 15px; font-weight: 700;
+    color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+  .tab.on { color: var(--green); border-color: var(--green); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .big { background: var(--green); color: #fff; border-radius: 18px; padding: 22px 16px; text-align: center; margin: 12px 0; }
+  .big .lbl { font-size: 18px; opacity: .95; }
+  .big .num { font-size: 60px; font-weight: 800; line-height: 1.1; }
+  .big .sub { font-size: 16px; opacity: .95; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  h2 { font-size: 18px; margin: 18px 0 8px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 12px; border: 2px solid var(--line);
+    border-radius: 12px; background: #fff; color: var(--text); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); }
+  textarea { min-height: 180px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+  label { display: block; font-weight: 700; margin: 12px 0 6px; }
+  .btn { font: inherit; font-weight: 800; padding: 13px 16px; border: 0; border-radius: 12px;
+    background: var(--green); color: #fff; cursor: pointer; display: inline-block; text-align: center; text-decoration: none; }
+  .btn:active { background: var(--green-d); }
+  .btn:disabled { opacity: .55; }
+  .btn.ghost { background: #eef1f6; color: var(--text); }
+  .btn.red { background: #fdeceb; color: var(--red); }
+  .btn.wide { width: 100%; }
+  button.link { background: none; border: 0; color: var(--muted); font: inherit; font-weight: 700; padding: 8px; cursor: pointer; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > .grow { flex: 1; min-width: 0; }
+  .gap { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chips { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+  .chip { font: inherit; font-size: 15px; font-weight: 700; padding: 8px 14px; border-radius: 999px;
+    border: 2px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
+  .chip.on { background: var(--green); border-color: var(--green); color: #fff; }
+  .shop { cursor: pointer; }
+  .shop .nm { font-weight: 800; }
+  .pill { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .pill.ok { background: #e6f6ec; color: #145c33; }
+  .pill.no { background: #fff3dc; color: var(--amber); }
+  .pill.low { background: #fdeceb; color: var(--red); }
+  .thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #eceff4; flex: none; }
+  .bars .b { display: flex; align-items: center; gap: 8px; margin: 8px 0; cursor: pointer; }
+  .bars .b.on .lab { font-weight: 800; color: var(--green); }
+  .bars .lab { width: 118px; font-size: 13px; flex: none; }
+  .bars .track { flex: 1; background: #eef1f6; border-radius: 6px; height: 18px; overflow: hidden; }
+  .bars .fill { background: var(--green); height: 100%; border-radius: 6px; min-width: 2px; }
+  .bars .val { width: 52px; text-align: right; font-weight: 800; flex: none; }
+  .prog { background: rgba(255,255,255,.3); border-radius: 6px; height: 10px; margin: 10px 0 6px; overflow: hidden; }
+  .prog > div { background: #fff; height: 100%; }
+  .panel { position: fixed; inset: 0; background: var(--bg); overflow-y: auto; z-index: 20; }
+  .panel .in { max-width: 640px; margin: 0 auto; padding: 14px 14px 60px; }
+  .toast { position: fixed; left: 12px; right: 12px; bottom: 18px; max-width: 616px; margin: 0 auto; padding: 14px 16px;
+    border-radius: 12px; font-weight: 700; z-index: 50; color: #fff; background: #1d2330; }
+  .toast.err { background: var(--red); }
+  .login { max-width: 420px; margin: 0 auto; padding: 60px 18px; }
+  .err-box { background: #fdeceb; color: #8a241a; border: 1px solid #f3c1bc; border-radius: 12px; padding: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 8px; text-align: center; }
+  .stat .n { font-size: 21px; font-weight: 800; line-height: 1.2; }
+  .stat .l { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .seg { display: flex; gap: 8px; margin: 4px 0 10px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+</style>
+</head>
+<body>
+<div id="root"><p style="text-align:center;padding-top:80px">Yükleniyor...</p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://acewkiruubpsgcdpsegt.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_K1y_ImekTACIrZlNKxEgUQ_xUAgRJZX";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const root = document.getElementById("root");
+
+  const state = {
+    tab: "ozet",
+    products: [],
+    weeks: [],
+    week: null,
+    shops: [],
+    shopsMore: false,
+    search: "",
+    filter: "all",
+  };
+
+  // ---------- yardimcilar ----------
+  function h(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (k === "class") n.className = v;
+        else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+        else if (k === "style") n.style.cssText = v;
+        else if (k in n) n[k] = v;
+        else n.setAttribute(k, v);
+      }
+    }
+    for (const kid of kids.flat()) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return n;
+  }
+
+  let toastTimer;
+  function toast(msg, isErr) {
+    document.querySelectorAll(".toast").forEach(t => t.remove());
+    const t = h("div", { class: "toast" + (isErr ? " err" : "") }, msg);
+    document.body.append(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.remove(), isErr ? 6000 : 2800);
+  }
+
+  function show(el, ...kids) {
+    el.replaceChildren(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
+  }
+
+  function errBox(error, hint) {
+    return h("div", { class: "err-box" },
+      h("b", {}, "Bir sorun oluştu. "), hint || "",
+      h("div", { class: "small", style: "margin-top:6px" }, error && error.message ? error.message : ""));
+  }
+
+  function parseD(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+  function two(n) { return String(n).padStart(2, "0"); }
+  function weekLabel(s) {
+    const a = parseD(s);
+    const b = new Date(a); b.setDate(b.getDate() + 6);
+    return two(a.getDate()) + "." + two(a.getMonth() + 1) + " - " +
+           two(b.getDate()) + "." + two(b.getMonth() + 1) + "." + b.getFullYear();
+  }
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    return two(d.getDate()) + "." + two(d.getMonth() + 1) + "." + d.getFullYear();
+  }
+  function num(n) { return Number(n).toLocaleString("tr-TR"); }
+  function linkFor(code) { return location.origin + "/?k=" + code; }
+  function productName(id) {
+    const p = state.products.find(x => x.id === id);
+    return p ? p.name : "?";
+  }
+  function trKey(s) { return s.trim().toLocaleLowerCase("tr"); }
+
+  async function loadProducts() {
+    const { data, error } = await db.from("products").select("id,name,image_url,active").order("name");
+    if (error) throw error;
+    state.products = data;
+  }
+
+  async function allShops() {
+    const out = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db.from("shops").select("id,name,code")
+        .order("name").order("id").range(from, from + 999);
+      if (error) throw error;
+      out.push(...data);
+      if (data.length < 1000) break;
+    }
+    return out;
+  }
+
+  async function resizeImage(file, max) {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale);
+    c.height = Math.round(bmp.height * scale);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(res, "image/jpeg", 0.85));
+  }
+
+  async function uploadImage(file) {
+    const blob = await resizeImage(file, 800);
+    const path = crypto.randomUUID() + ".jpg";
+    const { error } = await db.storage.from("urunler").upload(path, blob, { contentType: "image/jpeg" });
+    if (error) throw error;
+    return db.storage.from("urunler").getPublicUrl(path).data.publicUrl;
+  }
+
+  // ---------- giris ----------
+  function showLogin() {
+    const email = h("input", { type: "email", autocomplete: "username", placeholder: "E-posta" });
+    const pass = h("input", { type: "password", autocomplete: "current-password", placeholder: "Şifre" });
+    const msg = h("div", { style: "margin-top:12px" });
+    const btn = h("button", { class: "btn wide", style: "margin-top:16px", type: "submit" }, "GİRİŞ");
+    const form = h("form", {
+      onsubmit: async (e) => {
+        e.preventDefault();
+        btn.disabled = true; msg.replaceChildren();
+        const { error } = await db.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
+        btn.disabled = false;
+        if (error) { msg.replaceChildren(h("div", { class: "err-box" }, "E-posta ya da şifre yanlış.")); return; }
+        startApp();
+      }
+    }, h("label", {}, "E-posta"), email, h("label", {}, "Şifre"), pass, btn, msg);
+    root.replaceChildren(h("div", { class: "login" }, h("h1", {}, "Yönetici girişi"), form));
+  }
+
+  async function logout() { await db.auth.signOut(); }
+
+  async function startApp() {
+    root.replaceChildren(h("p", { style: "text-align:center;padding-top:80px" }, "Yükleniyor..."));
+    try { await loadProducts(); }
+    catch (e) { root.replaceChildren(h("main", {}, errBox(e, "Giriş yapıldı ama veriler okunamadı."))); return; }
+    shell();
+  }
+
+  const TABS = [["ozet", "Özet"], ["dukkan", "Dükkanlar"], ["urun", "Ürünler"], ["toplu", "Toplu Ekle"]];
+
+  function shell() {
+    root.replaceChildren(
+      h("div", { class: "top" },
+        h("div", { class: "bar" }, h("div", { class: "title" }, "Stok Takip"),
+          h("button", { class: "link", onclick: logout }, "Çıkış")),
+        h("div", { class: "tabs", id: "tabs" })),
+      h("main", { id: "view" }));
+    renderTab();
+  }
+
+  function renderTab() {
+    const tabs = document.getElementById("tabs");
+    tabs.replaceChildren(...TABS.map(([k, t]) =>
+      h("button", { class: "tab" + (state.tab === k ? " on" : ""), onclick: () => { state.tab = k; renderTab(); } }, t)));
+    const view = document.getElementById("view");
+    if (state.tab === "ozet") renderOzet(view);
+    else if (state.tab === "dukkan") renderDukkan(view);
+    else if (state.tab === "urun") renderUrun(view);
+    else renderToplu(view);
+  }
+
+  // ---------- ozet ----------
+  async function renderOzet(view) {
+    show(view, h("p", { class: "muted" }, "Yükleniyor..."));
+    const [wk, tt, pr] = await Promise.all([db.rpc("admin_weekly"), db.rpc("admin_totals"), db.rpc("admin_periods")]);
+    const error = wk.error || tt.error || pr.error;
+    if (error) { show(view, errBox(error, "admin.sql ve admin_ek.sql dosyalarını Supabase'de çalıştırdınız mı?")); return; }
+    const data = wk.data;
+    state.totals = tt.data[0];
+    state.periods = pr.data;
+    state.weeks = data;
+    if (!state.week || !data.find(w => w.week_start === state.week)) state.week = data[0].week_start;
+    await drawOzet(view);
+  }
+
+  const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+  function statsGrid() {
+    const t = state.totals;
+    const box = (n, l) => h("div", { class: "stat" }, h("div", { class: "n" }, num(n)), h("div", { class: "l" }, l));
+    return h("div", {},
+      h("div", { class: "stats" },
+        box(t.total_shops, "Dükkan"),
+        box(t.sold, "Toplam satılan"),
+        box(t.on_shelf, "Satış bekleyen")),
+      h("div", { class: "muted small", style: "margin:-4px 0 12px" },
+        "Satış bekleyen: şu an dükkanların rafında duran ürün. Toplam bıraktığınız: " + num(t.delivered) + " adet."));
+  }
+
+  function periodsBlock(view) {
+    const kind = state.periodKind || "month";
+    const rows = state.periods.filter(p => p.kind === kind).slice(0, kind === "month" ? 12 : 10);
+    const max = Math.max(1, ...rows.map(r => Number(r.sold)));
+    const label = (d) => {
+      const x = parseD(d);
+      return kind === "month" ? MONTHS[x.getMonth()] + " " + x.getFullYear() : String(x.getFullYear());
+    };
+    const seg = h("div", { class: "seg" }, [["month", "Aylık"], ["year", "Yıllık"]].map(([k, l]) =>
+      h("button", { class: "chip" + (kind === k ? " on" : ""), onclick: () => { state.periodKind = k; drawOzet(view); } }, l)));
+    return h("div", { class: "card" }, seg,
+      rows.length
+        ? h("div", { class: "bars" }, rows.map(r => h("div", { class: "b", style: "cursor:default" },
+            h("div", { class: "lab" }, label(r.period)),
+            h("div", { class: "track" }, h("div", { class: "fill", style: "width:" + (100 * Number(r.sold) / max) + "%" })),
+            h("div", { class: "val" }, num(r.sold)))))
+        : h("div", { class: "muted" }, "Henüz satış yok."),
+      h("div", { class: "muted small", style: "margin-top:8px" }, "Her hafta, başladığı günün ayına ve yılına yazılır."));
+  }
+
+  async function drawOzet(view) {
+    const w = state.weeks.find(x => x.week_start === state.week);
+    const isCur = state.week === state.weeks[0].week_start;
+    const { data: prods, error } = await db.rpc("admin_week_products", { p_week: state.week });
+    if (error) { show(view, errBox(error, "")); return; }
+
+    const weekSel = h("select", { onchange: (e) => { state.week = e.target.value; drawOzet(view); } },
+      state.weeks.map((x, i) => h("option", { value: x.week_start, selected: x.week_start === state.week },
+        (i === 0 ? "Bu hafta: " : "") + weekLabel(x.week_start))));
+
+    const pct = w.total_shops > 0 ? Math.round(100 * w.shops_entered / w.total_shops) : 0;
+    const big = h("div", { class: "big" },
+      h("div", { class: "lbl" }, isCur ? "Bu hafta toplam" : weekLabel(w.week_start) + " haftası toplam"),
+      h("div", { class: "num" }, num(w.sold)),
+      h("div", { class: "lbl" }, "adet satıldı"),
+      h("div", { class: "prog" }, h("div", { style: "width:" + pct + "%" })),
+      h("div", { class: "sub" }, num(w.total_shops) + " dükkandan " + num(w.shops_entered) + "'i sayım girdi"));
+
+    const maxSold = Math.max(1, ...state.weeks.map(x => Number(x.sold)));
+    const bars = h("div", { class: "bars" }, state.weeks.slice(0, 12).map((x, i) =>
+      h("div", { class: "b" + (x.week_start === state.week ? " on" : ""),
+          onclick: () => { state.week = x.week_start; drawOzet(view); } },
+        h("div", { class: "lab" }, weekLabel(x.week_start).slice(0, 11)),
+        h("div", { class: "track" }, h("div", { class: "fill", style: "width:" + (100 * Number(x.sold) / maxSold) + "%" })),
+        h("div", { class: "val" }, num(x.sold)))));
+
+    show(view, 
+      weekSel,
+      big,
+      (isCur && w.shops_entered < w.total_shops)
+        ? h("div", { class: "card" },
+            h("div", { class: "muted small" }, "Henüz girmeyen dükkanlar olduğu için bu haftanın toplamı eksik olabilir."),
+            h("button", { class: "btn ghost wide", style: "margin-top:10px", onclick: () => { state.tab = "dukkan"; state.filter = "missing"; renderTab(); } },
+              "Girmeyenleri göster"))
+        : null,
+      h("h2", {}, "Genel durum"),
+      statsGrid(),
+      h("h2", {}, "Ürün bazında"),
+      prods.length
+        ? prods.map(p => h("div", { class: "card row" },
+            h("div", { class: "grow" }, h("b", {}, p.name)),
+            h("div", { style: "font-size:22px;font-weight:800" }, num(p.sold))))
+        : h("p", { class: "muted" }, "Henüz ürün yok."),
+      h("h2", {}, "Aylık ve yıllık satış"),
+      periodsBlock(view),
+      h("h2", {}, "Hafta hafta toplam satış"),
+      h("div", { class: "card" }, bars));
+  }
+
+  // ---------- dukkanlar ----------
+  let shopListBox, shopMoreBox;
+
+  function renderDukkan(view) {
+    const nameIn = h("input", { placeholder: "Yeni dükkan adı" });
+    const addBtn = h("button", { class: "btn", onclick: async () => {
+      const name = nameIn.value.trim();
+      if (!name) return toast("Dükkan adını yazın.", true);
+      addBtn.disabled = true;
+      const { data, error } = await db.from("shops").insert({ name }).select("id,name,code").single();
+      addBtn.disabled = false;
+      if (error) return toast("Eklenemedi: " + error.message, true);
+      nameIn.value = "";
+      toast("Dükkan eklendi.");
+      await loadShops(true);
+      openShop({ id: data.id, name: data.name, code: data.code });
+    } }, "Ekle");
+
+    const search = h("input", { type: "search", placeholder: "Dükkan ara...", value: state.search });
+    let t;
+    search.addEventListener("input", () => {
+      clearTimeout(t);
+      t = setTimeout(() => { state.search = search.value.trim(); loadShops(true); }, 300);
+    });
+
+    const chips = h("div", { class: "chips" }, [["all", "Hepsi"], ["missing", "Bu hafta girmeyenler"], ["low", "Azalanlar"]].map(([k, l]) =>
+      h("button", { class: "chip" + (state.filter === k ? " on" : ""), onclick: () => { state.filter = k; renderDukkan(view); } }, l)));
+
+    shopListBox = h("div");
+    shopMoreBox = h("div");
+
+    const exportBtn = h("button", { class: "btn ghost wide", onclick: async () => {
+      exportBtn.disabled = true; exportBtn.textContent = "Hazırlanıyor...";
+      try {
+        const shops = await allShops();
+        const q = s => '"' + s.replaceAll('"', '""') + '"';
+        const csv = "﻿" + "Dükkan;Link\r\n" + shops.map(s => q(s.name) + ";" + linkFor(s.code)).join("\r\n");
+        const a = h("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: "dukkan-linkleri.csv" });
+        document.body.append(a); a.click(); a.remove();
+        toast(num(shops.length) + " dükkanın linki indirildi.");
+      } catch (e) { toast("İndirilemedi: " + e.message, true); }
+      exportBtn.disabled = false; exportBtn.textContent = "Tüm linkleri indir (Excel/CSV)";
+    } }, "Tüm linkleri indir (Excel/CSV)");
+
+    show(view, 
+      h("div", { class: "card" }, h("b", {}, "Yeni dükkan"), h("div", { class: "row", style: "margin-top:8px" }, h("div", { class: "grow" }, nameIn), addBtn)),
+      search, chips, shopListBox, shopMoreBox,
+      h("hr"), exportBtn);
+    loadShops(true);
+  }
+
+  async function loadShops(reset) {
+    if (reset) { state.shops = []; shopListBox.replaceChildren(h("p", { class: "muted" }, "Yükleniyor...")); }
+    const { data, error } = await db.rpc("admin_shops", {
+      p_search: state.search, p_filter: state.filter, p_limit: 50, p_offset: state.shops.length });
+    if (error) { shopListBox.replaceChildren(errBox(error, "admin.sql dosyasını Supabase'de çalıştırdınız mı?")); return; }
+    state.shops.push(...data);
+    state.shopsMore = data.length === 50;
+    drawShopList();
+  }
+
+  function drawShopList() {
+    if (!state.shops.length) {
+      shopListBox.replaceChildren(h("p", { class: "muted" }, "Dükkan bulunamadı."));
+      shopMoreBox.replaceChildren();
+      return;
+    }
+    shopListBox.replaceChildren(...state.shops.map(s => {
+      const low = Number(s.delivered) > 0 && Number(s.stock) <= 5;
+      return h("div", { class: "card shop", onclick: () => openShop(s) },
+        h("div", { class: "row" },
+          h("div", { class: "grow" },
+            h("div", { class: "nm" }, s.name),
+            h("div", { class: "muted small" }, "Rafta: " + num(s.stock) + " · Satılan: " + num(s.sold) + " · Verilen: " + num(s.delivered))),
+          h("div", { style: "text-align:right" },
+            low ? h("div", { class: "pill low" }, "Azaldı") : null,
+            h("div", { class: "pill " + (s.counted_this_week ? "ok" : "no"), style: "margin-top:4px" },
+              s.counted_this_week ? "Bu hafta girdi" : "Girmedi"))));
+    }));
+    show(shopMoreBox, state.shopsMore
+      ? h("button", { class: "btn ghost wide", onclick: () => loadShops(false) }, "Daha fazla göster") : null);
+  }
+
+  async function openShop(shop) {
+    const panel = h("div", { class: "panel" });
+    document.body.append(panel);
+    document.body.style.overflow = "hidden";
+    const close = () => { panel.remove(); document.body.style.overflow = ""; if (state.tab === "dukkan" && shopListBox) loadShops(true); };
+
+    async function draw() {
+      panel.replaceChildren(h("div", { class: "in" }, h("p", { class: "muted" }, "Yükleniyor...")));
+      const [dr, sr] = await Promise.all([
+        db.from("deliveries").select("id,product_id,qty,created_at").eq("shop_id", shop.id).order("created_at", { ascending: false }).limit(100),
+        db.from("sales").select("id,week_start,product_id,remaining,sold").eq("shop_id", shop.id).order("week_start", { ascending: false }).limit(100),
+      ]);
+      if (dr.error || sr.error) { panel.replaceChildren(h("div", { class: "in" }, errBox(dr.error || sr.error, ""), h("button", { class: "btn ghost", onclick: close }, "Geri"))); return; }
+      const deliveries = dr.data, sales = sr.data;
+      const delivered = deliveries.reduce((a, x) => a + x.qty, 0);
+      const sold = sales.reduce((a, x) => a + Number(x.sold), 0);
+      const link = linkFor(shop.code);
+      const msgText = "Merhaba, haftalık stok sayımı için aşağıdaki linke tıklayıp rafta kalan adetleri yazın: " + link;
+
+      const prodSel = h("select", {}, state.products.filter(p => p.active).map(p => h("option", { value: p.id }, p.name)));
+      const qtyIn = h("input", { type: "number", inputMode: "numeric", min: "1", placeholder: "Kaç adet bıraktınız?" });
+      const addBtn = h("button", { class: "btn wide", style: "margin-top:10px", onclick: async () => {
+        const qty = Number(qtyIn.value);
+        if (!prodSel.value) return toast("Önce Ürünler sekmesinden ürün ekleyin.", true);
+        if (!Number.isInteger(qty) || qty < 1) return toast("Adet için 1 veya daha büyük bir sayı yazın.", true);
+        addBtn.disabled = true;
+        const { error } = await db.from("deliveries").insert({ shop_id: shop.id, product_id: prodSel.value, qty });
+        if (error) { addBtn.disabled = false; return toast("Eklenemedi: " + error.message, true); }
+        toast("Teslimat eklendi.");
+        draw();
+      } }, "Teslimatı ekle");
+
+      panel.replaceChildren(h("div", { class: "in" },
+        h("button", { class: "link", onclick: close }, "‹ Geri"),
+        h("h1", { style: "margin:4px 0 12px" }, shop.name),
+
+        h("div", { class: "card" },
+          h("div", { class: "row" },
+            h("div", { class: "grow" }, h("div", { class: "muted small" }, "Verilen"), h("b", { style: "font-size:22px" }, num(delivered))),
+            h("div", { class: "grow" }, h("div", { class: "muted small" }, "Satılan"), h("b", { style: "font-size:22px" }, num(sold))),
+            h("div", { class: "grow" }, h("div", { class: "muted small" }, "Rafta"), h("b", { style: "font-size:22px" }, num(delivered - sold))))),
+
+        h("div", { class: "card" },
+          h("b", {}, "Dükkanın linki"),
+          h("input", { readOnly: true, value: link, style: "margin-top:8px", onfocus: (e) => e.target.select() }),
+          h("div", { class: "gap" },
+            h("button", { class: "btn", onclick: async () => {
+              try { await navigator.clipboard.writeText(link); toast("Link kopyalandı."); }
+              catch (e) { toast("Kopyalanamadı, linke uzun basıp kopyalayın.", true); }
+            } }, "Kopyala"),
+            h("a", { class: "btn", style: "text-decoration:none;display:inline-block", href: "https://wa.me/?text=" + encodeURIComponent(msgText), target: "_blank", rel: "noopener" }, "WhatsApp"),
+            h("a", { class: "btn ghost", style: "text-decoration:none;display:inline-block", href: "sms:?&body=" + encodeURIComponent(msgText) }, "SMS"))),
+
+        h("div", { class: "card" },
+          h("b", {}, "Ürün bıraktım"),
+          h("label", {}, "Ürün"), prodSel,
+          h("label", {}, "Adet"), qtyIn, addBtn),
+
+        h("h2", {}, "Sayımlar"),
+        sales.length ? sales.map(s => h("div", { class: "card row" },
+          h("div", { class: "grow" },
+            h("b", {}, productName(s.product_id)),
+            h("div", { class: "muted small" }, weekLabel(s.week_start)),
+            h("div", {}, "Kalan " + num(s.remaining) + " · Satılan ", h("b", {}, num(s.sold)))),
+          h("button", { class: "btn red", onclick: async () => {
+            if (!confirm("Bu sayım silinsin mi? Dükkan sahibi tekrar girebilir.")) return;
+            const { error } = await db.from("counts").delete().eq("id", s.id);
+            if (error) return toast("Silinemedi: " + error.message, true);
+            toast("Sayım silindi.");
+            draw();
+          } }, "Sil")))
+          : h("p", { class: "muted" }, "Henüz sayım girilmemiş."),
+
+        h("h2", {}, "Bıraktığınız ürünler"),
+        deliveries.length ? deliveries.map(d => h("div", { class: "card row" },
+          h("div", { class: "grow" },
+            h("b", {}, productName(d.product_id) + ": +" + num(d.qty)),
+            h("div", { class: "muted small" }, fmtDate(d.created_at))),
+          h("button", { class: "btn red", onclick: async () => {
+            if (!confirm("Bu teslimat kaydı silinsin mi?")) return;
+            const { error } = await db.from("deliveries").delete().eq("id", d.id);
+            if (error) return toast("Silinemedi: " + error.message, true);
+            toast("Teslimat silindi.");
+            draw();
+          } }, "Sil")))
+          : h("p", { class: "muted" }, "Henüz ürün bırakılmamış."),
+
+        h("hr"),
+        h("button", { class: "btn red wide", onclick: async () => {
+          if (!confirm(shop.name + " dükkanı ve tüm kayıtları silinsin mi? Bu geri alınamaz.")) return;
+          const { error } = await db.from("shops").delete().eq("id", shop.id);
+          if (error) return toast("Silinemedi: " + error.message, true);
+          toast("Dükkan silindi.");
+          close();
+        } }, "Bu dükkanı sil")));
+    }
+    draw();
+  }
+
+  // ---------- urunler ----------
+  function renderUrun(view) {
+    const nameIn = h("input", { placeholder: "Ürün adı" });
+    const fileIn = h("input", { type: "file", accept: "image/*", style: "border:0;padding:8px 0" });
+    const btn = h("button", { class: "btn wide", style: "margin-top:12px", onclick: async () => {
+      const name = nameIn.value.trim();
+      if (!name) return toast("Ürün adını yazın.", true);
+      btn.disabled = true; btn.textContent = "Ekleniyor...";
+      try {
+        const image_url = fileIn.files[0] ? await uploadImage(fileIn.files[0]) : null;
+        const { error } = await db.from("products").insert({ name, image_url });
+        if (error) throw error;
+        await loadProducts();
+        toast("Ürün eklendi.");
+        renderUrun(view);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = "Ürünü ekle";
+        toast("Eklenemedi: " + (e.message || e), true);
+      }
+    } }, "Ürünü ekle");
+
+    const list = state.products.map(p => {
+      const pick = h("input", { type: "file", accept: "image/*", style: "display:none", onchange: async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try {
+          const url = await uploadImage(f);
+          const { error } = await db.from("products").update({ image_url: url }).eq("id", p.id);
+          if (error) throw error;
+          await loadProducts(); toast("Resim değişti."); renderUrun(view);
+        } catch (err) { toast("Yüklenemedi: " + (err.message || err), true); }
+      } });
+      return h("div", { class: "card" },
+        h("div", { class: "row" },
+          p.image_url ? h("img", { class: "thumb", src: p.image_url, alt: p.name }) : h("div", { class: "thumb" }),
+          h("div", { class: "grow" }, h("b", {}, p.name), p.active ? null : h("div", { class: "pill no" }, "Gizli"))),
+        h("div", { class: "gap" },
+          h("button", { class: "btn ghost", onclick: () => pick.click() }, "Resmi değiştir"),
+          h("button", { class: "btn ghost", onclick: async () => {
+            const { error } = await db.from("products").update({ active: !p.active }).eq("id", p.id);
+            if (error) return toast("Değişmedi: " + error.message, true);
+            await loadProducts(); renderUrun(view);
+          } }, p.active ? "Gizle" : "Göster"),
+          h("button", { class: "btn red", onclick: async () => {
+            if (!confirm(p.name + " silinsin mi?")) return;
+            const { error } = await db.from("products").delete().eq("id", p.id);
+            if (error) return toast("Bu ürün dükkanlara verilmiş, silinemez. Gizleyebilirsiniz.", true);
+            await loadProducts(); toast("Ürün silindi."); renderUrun(view);
+          } }, "Sil")),
+        pick);
+    });
+
+    show(view, 
+      h("div", { class: "card" }, h("b", {}, "Yeni ürün"),
+        h("label", {}, "Ad"), nameIn,
+        h("label", {}, "Resim (telefondan fotoğraf seçebilirsiniz)"), fileIn, btn),
+      h("h2", {}, "Ürünler"),
+      list.length ? list : h("p", { class: "muted" }, "Henüz ürün yok."));
+  }
+
+  // ---------- toplu ekle ----------
+  function parseBulk(text) {
+    const rows = new Map();
+    text.split(/\r?\n/).forEach(line => {
+      line = line.trim();
+      if (!line) return;
+      const m = line.match(/^(.*?)[\t;,]\s*(\d+)\s*$/);
+      const name = (m ? m[1] : line).replace(/^"+|"+$/g, "").trim();
+      const qty = m ? parseInt(m[2], 10) : 0;
+      if (!name) return;
+      const key = trKey(name);
+      const cur = rows.get(key);
+      if (cur) cur.qty += qty; else rows.set(key, { name, qty });
+    });
+    return [...rows.values()];
+  }
+
+  function renderToplu(view) {
+    const active = state.products.filter(p => p.active);
+    const prodSel = h("select", {}, active.map(p => h("option", { value: p.id }, p.name)));
+    const ta = h("textarea", { placeholder: "Ali Bakkal;50\nVeli Market;30\nAyşe Büfe;20" });
+    const status = h("div", { class: "muted", style: "margin-top:10px" });
+    const btn = h("button", { class: "btn wide", style: "margin-top:12px", onclick: async () => {
+      const rows = parseBulk(ta.value);
+      if (!rows.length) return toast("Listeyi yapıştırın.", true);
+      if (!prodSel.value && rows.some(r => r.qty > 0)) return toast("Önce Ürünler sekmesinden ürün ekleyin.", true);
+      const withQty = rows.filter(r => r.qty > 0).length;
+      if (!confirm(rows.length + " dükkan, " + withQty + " teslimat işlenecek. Devam edilsin mi?")) return;
+      btn.disabled = true;
+      try {
+        status.textContent = "Mevcut dükkanlar kontrol ediliyor...";
+        const existing = new Map((await allShops()).map(s => [trKey(s.name), s.id]));
+        const fresh = rows.filter(r => !existing.has(trKey(r.name)));
+        for (let i = 0; i < fresh.length; i += 500) {
+          status.textContent = "Dükkanlar ekleniyor... " + Math.min(i + 500, fresh.length) + "/" + fresh.length;
+          const { data, error } = await db.from("shops").insert(fresh.slice(i, i + 500).map(r => ({ name: r.name }))).select("id,name");
+          if (error) throw error;
+          data.forEach(s => existing.set(trKey(s.name), s.id));
+        }
+        const dels = rows.filter(r => r.qty > 0).map(r => ({ shop_id: existing.get(trKey(r.name)), product_id: prodSel.value, qty: r.qty }));
+        for (let i = 0; i < dels.length; i += 500) {
+          status.textContent = "Teslimatlar ekleniyor... " + Math.min(i + 500, dels.length) + "/" + dels.length;
+          const { error } = await db.from("deliveries").insert(dels.slice(i, i + 500));
+          if (error) throw error;
+        }
+        status.textContent = "";
+        ta.value = "";
+        toast(fresh.length + " yeni dükkan, " + dels.length + " teslimat eklendi.");
+      } catch (e) {
+        status.textContent = "";
+        toast("Hata: " + (e.message || e) + " (Kısmen eklenmiş olabilir, Dükkanlar sekmesine bakın.)", true);
+      }
+      btn.disabled = false;
+    } }, "Yükle");
+
+    show(view, 
+      h("div", { class: "card" },
+        h("b", {}, "Toplu dükkan ve ürün yükleme"),
+        h("p", { class: "muted small" },
+          "Her satıra bir dükkan yazın: dükkan adı, noktalı virgül, adet. Excel'den iki sütunu (ad ve adet) kopyalayıp yapıştırabilirsiniz. " +
+          "Adet yazmazsanız sadece dükkan eklenir. Dükkan zaten varsa yenisi açılmaz, sadece teslimat eklenir."),
+        h("p", { class: "small", style: "color:var(--red);font-weight:700" },
+          "Aynı listeyi iki kez yüklemeyin, adetler iki kez eklenir."),
+        h("label", {}, "Hangi ürün?"), prodSel,
+        h("label", {}, "Liste"), ta, btn, status));
+  }
+
+  // ---------- baslat ----------
+  db.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") showLogin(); });
+  (async () => {
+    const { data } = await db.auth.getSession();
+    if (data.session) startApp(); else showLogin();
+  })();
+</script>
+</body>
+</html>
