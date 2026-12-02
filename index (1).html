@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stok Sayımı</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1d2330;
+    --muted: #5d6677;
+    --green: #1f9d55;
+    --green-dark: #17803f;
+    --line: #dfe3ea;
+    --red: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.4;
+  }
+  main { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 28px; margin: 8px 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .row { display: flex; align-items: center; gap: 14px; }
+  .row img, .noimg {
+    width: 84px; height: 84px; border-radius: 12px;
+    object-fit: cover; background: #eceff4; flex: none;
+  }
+  .pname { font-size: 22px; font-weight: 700; }
+  .hint { color: var(--muted); font-size: 17px; margin-top: 2px; }
+  label { display: block; margin: 14px 0 6px; font-weight: 600; }
+  input[type=number] {
+    width: 100%;
+    font-size: 36px;
+    font-weight: 700;
+    text-align: center;
+    padding: 14px 10px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type=number]:focus { outline: none; border-color: var(--green); }
+  input.bad { border-color: var(--red); }
+  button {
+    width: 100%;
+    font-size: 26px;
+    font-weight: 800;
+    padding: 20px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--green);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:active { background: var(--green-dark); }
+  button:disabled { opacity: .6; }
+  button.req {
+    margin-top: 14px; font-size: 20px; font-weight: 700; padding: 14px;
+    background: #fff; color: var(--green-dark); border: 2px solid var(--green);
+  }
+  button.req:active { background: #e6f6ec; }
+  button.req:disabled { background: #e6f6ec; color: #145c33; opacity: 1; border-color: #b7e3c7; }
+  .msg { padding: 16px; border-radius: 14px; margin-bottom: 16px; font-size: 20px; }
+  .ok { background: #e6f6ec; color: #145c33; border: 1px solid #b7e3c7; }
+  .err { background: #fdeceb; color: #8a241a; border: 1px solid #f3c1bc; }
+  .center { text-align: center; padding-top: 60px; }
+</style>
+</head>
+<body>
+<main id="app"><p class="center">Yükleniyor...</p></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // >>> BU IKI SATIRI KENDI BILGILERINLE DEGISTIR (Supabase > Project Settings > API) <<<
+  const SUPABASE_URL = "https://acewkiruubpsgcdpsegt.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_K1y_ImekTACIrZlNKxEgUQ_xUAgRJZX";
+
+  const app = document.getElementById("app");
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const code = new URLSearchParams(location.search).get("k");
+
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    Object.assign(n, props || {});
+    kids.forEach(k => n.append(k));
+    return n;
+  }
+
+  function showMessage(text, cls) {
+    const old = document.getElementById("msg");
+    if (old) old.remove();
+    const m = el("div", { id: "msg", className: "msg " + cls, textContent: text });
+    app.prepend(m);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function fail(text) {
+    app.replaceChildren(el("p", { className: "center", textContent: text }));
+  }
+
+  async function load() {
+    if (!code) return fail("Bu link geçersiz. Lütfen size gönderilen linki kullanın.");
+
+    const { data, error } = await db.rpc("get_shop", { p_code: code });
+    if (error) return fail("Bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.");
+    if (!data) return fail("Bu link geçersiz. Lütfen size gönderilen linki kullanın.");
+
+    render(data);
+  }
+
+  function render(data) {
+    app.replaceChildren();
+    app.append(
+      el("h1", { textContent: data.shop }),
+      el("p", { className: "sub", textContent: "Rafta kalan ürünleri sayıp aşağıya yazın." })
+    );
+
+    if (!data.products.length) {
+      app.append(el("p", { className: "center", textContent: "Henüz size bırakılmış ürün yok." }));
+      return;
+    }
+
+    const inputs = [];
+
+    data.products.forEach(p => {
+      const img = p.image_url
+        ? el("img", { src: p.image_url, alt: p.name })
+        : el("div", { className: "noimg" });
+
+      const hintText = p.last_remaining !== null
+        ? "Geçen hafta kalan: " + p.last_remaining + " adet"
+        : "İlk sayım";
+
+      const input = el("input", { type: "number", inputMode: "numeric", min: "0", step: "1", placeholder: "0" });
+      if (p.this_week !== null) input.value = p.this_week;
+      inputs.push({ p, input });
+
+      const reqBtn = el("button", { className: "req", textContent: p.requested ? "Talebiniz alındı ✓" : "Bu ürünü istiyorum" });
+      reqBtn.disabled = !!p.requested;
+      reqBtn.addEventListener("click", async () => {
+        if (!confirm(p.name + " için ürün istediğinizi bildirelim mi?")) return;
+        reqBtn.disabled = true;
+        const { error } = await db.rpc("submit_request", { p_code: code, p_product_id: p.id });
+        if (error) {
+          reqBtn.disabled = false;
+          return showMessage("Gönderilemedi. İnternetinizi kontrol edip tekrar deneyin.", "err");
+        }
+        reqBtn.textContent = "Talebiniz alındı ✓";
+        showMessage("Talebiniz iletildi, teşekkürler.", "ok");
+      });
+
+      app.append(el("div", { className: "card" },
+        el("div", { className: "row" }, img,
+          el("div", {},
+            el("div", { className: "pname", textContent: p.name }),
+            el("div", { className: "hint", textContent: hintText }))),
+        el("label", { textContent: "Rafta şu an kaç adet var?" }),
+        input,
+        reqBtn));
+    });
+
+    const btn = el("button", { textContent: "KAYDET" });
+    app.append(btn);
+
+    btn.addEventListener("click", async () => {
+      let valid = true;
+      const payload = [];
+
+      inputs.forEach(({ p, input }) => {
+        input.classList.remove("bad");
+        const raw = input.value.trim();
+        const n = Number(raw);
+        if (raw === "" || !Number.isInteger(n) || n < 0) {
+          input.classList.add("bad");
+          valid = false;
+        } else {
+          payload.push({ product_id: p.id, remaining: n });
+        }
+      });
+
+      if (!valid) return showMessage("Lütfen her ürün için bir sayı yazın. 0 da yazabilirsiniz.", "err");
+
+      const higher = inputs.filter(({ p, input }) =>
+        p.last_remaining !== null && Number(input.value) > p.last_remaining);
+      if (higher.length) {
+        const names = higher.map(h => h.p.name).join(", ");
+        if (!confirm(names + " için geçen haftadan daha fazla yazdınız. Doğru mu?")) return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Kaydediliyor...";
+      const { error } = await db.rpc("submit_counts", { p_code: code, p_counts: payload });
+      btn.disabled = false;
+      btn.textContent = "KAYDET";
+
+      if (error) return showMessage("Kaydedilemedi. İnternetinizi kontrol edip tekrar deneyin.", "err");
+      const low = payload.filter(x => x.remaining <= 5)
+        .map(x => data.products.find(p => p.id === x.product_id).name);
+      showMessage("Teşekkürler! Bu haftanın sayımı kaydedildi." +
+        (low.length ? " " + low.join(", ") + " azaldı. İsterseniz ürünün altındaki düğmeden ürün isteyebilirsiniz." : ""), "ok");
+    });
+  }
+
+  load();
+</script>
+</body>
+</html>
